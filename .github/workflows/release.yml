@@ -46,6 +46,23 @@ jobs:
       cache-key: ${{ steps.ffmpeg-key.outputs.key }}
 
     steps:
+      - name: Select compatible Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE_PATH="/Applications/Xcode_26.5.app/Contents/Developer"
+          if [[ ! -d "$XCODE_PATH" ]]; then
+            echo "::error::Xcode 26.5 is not installed on this runner."
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          sudo xcode-select --switch "$XCODE_PATH"
+          echo "DEVELOPER_DIR=$XCODE_PATH" >> "$GITHUB_ENV"
+          export DEVELOPER_DIR="$XCODE_PATH"
+          xcodebuild -version
+          xcrun clang --version
+          xcrun --sdk iphoneos --show-sdk-version
+
       - name: Checkout Main
         uses: actions/checkout@v6
         with:
@@ -56,7 +73,7 @@ jobs:
       - name: Compute ffmpeg Cache Key
         id: ffmpeg-key
         run: |
-          echo "key=ffmpeg-stack-sdk$(xcrun --sdk iphoneos --show-sdk-version)-$(git -C main rev-parse --short HEAD:deps/ffmpeg-kit-next/upstream)-${{ hashFiles('main/deps/ffmpeg-kit-next/build-ffmpeg.sh') }}" >> "$GITHUB_OUTPUT"
+          echo "key=ffmpeg-stack-xcode26.5-sdk$(xcrun --sdk iphoneos --show-sdk-version)-$(git -C main rev-parse --short HEAD:deps/ffmpeg-kit-next/upstream)-${{ hashFiles('main/deps/ffmpeg-kit-next/build-ffmpeg.sh') }}" >> "$GITHUB_OUTPUT"
 
       - name: ffmpeg Stack Caching
         id: cache
@@ -93,6 +110,23 @@ jobs:
             ipa: true
 
     steps:
+      - name: Select compatible Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE_PATH="/Applications/Xcode_26.5.app/Contents/Developer"
+          if [[ ! -d "$XCODE_PATH" ]]; then
+            echo "::error::Xcode 26.5 is not installed on this runner."
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          sudo xcode-select --switch "$XCODE_PATH"
+          echo "DEVELOPER_DIR=$XCODE_PATH" >> "$GITHUB_ENV"
+          export DEVELOPER_DIR="$XCODE_PATH"
+          xcodebuild -version
+          xcrun clang --version
+          xcrun --sdk iphoneos --show-sdk-version
+
       - name: Checkout Main
         uses: actions/checkout@v6
         with:
